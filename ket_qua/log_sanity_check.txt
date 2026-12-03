@@ -1,0 +1,67 @@
+========================================================================
+BUOC 2 - SANITY CHECK
+PyTorch 2.11.0+cu128 | thiet bi: cuda
+GPU: Tesla T4
+========================================================================
+
+Tap du lieu: train_fit 90000 | val_dev 10000 | eval_holdout 10000
+
+Nap anh vao RAM (chi lam mot lan, giup moi epoch nhanh hon nhieu)...
+[cache] da nap 100000 anh vao RAM trong 41s (1.23 GB)
+
+--- Kiem tra 3: so tham so va trong so khoi tao ---
+[OK]   D=10: Plain va Residual deu co 1,233,896 tham so (dung bang bao cao)
+[OK]   D=10: cung seed thi Plain va Residual co trong so khoi tao GIONG HET
+[OK]   D=18: Plain va Residual deu co 2,802,536 tham so (dung bang bao cao)
+[OK]   D=18: cung seed thi Plain va Residual co trong so khoi tao GIONG HET
+[OK]   D=34: Plain va Residual deu co 5,331,432 tham so (dung bang bao cao)
+[OK]   D=34: cung seed thi Plain va Residual co trong so khoi tao GIONG HET
+
+--- Kiem tra 1: kich thuoc tensor ---
+[OK]   mot lo anh co kich thuoc (128, 3, 64, 64) (B x C x H x W)
+[OK]   nhan nam trong [0, 199], kieu torch.int64 - dung cho CrossEntropyLoss
+        gia tri pixel sau chuan hoa: tu -1.000 den 1.000 (dung quy uoc mean=std=0,5 nen nam trong [-1, 1])
+[OK]   logits co kich thuoc (128, 200) - dung 200 lop
+
+--- Kiem tra 2: loss luc moi khoi tao ---
+        loss do duoc tren 640 anh: 5.3145 | ky vong ln(200) = 5.2983
+[OK]   loss ban dau xap xi ln(200) - mang dang doan gan nhu deu 200 lop, dung ky vong
+
+--- Kiem tra 5: anh co khop nhan khong ---
+        5 anh dau cua lo, kiem tra bang mat xem ten lop co hop ly khong:
+        - n02190166_101.JPEG           nhan  37  n02190166  fly
+        - n02231487_248.JPEG           nhan  40  n02231487  walking stick
+        - n03930313_36.JPEG            nhan 129  n03930313  picket fence
+        - n01983481_94.JPEG            nhan  18  n01983481  American lobster
+        - n02988304_48.JPEG            nhan  87  n02988304  CD player
+[OK]   ten thu muc cua moi anh trong lo deu khop voi nhan - anh xa nhan dung
+        da luu anh minh hoa: /kaggle/working/sanity_check/anh_mau_nhan.png (dua vao bao cao)
+
+--- Kiem tra 4: hoc thuoc 128 anh trong 250 buoc ---
+        (tat augmentation, khong weight decay - mang du suc thi loss phai ve gan 0)
+        buoc    1: loss = 5.2077
+        buoc   25: loss = 0.0000
+        buoc   50: loss = 0.0000
+        buoc   75: loss = 0.0000
+        buoc  100: loss = 0.0000
+        buoc  125: loss = 0.0000
+        buoc  150: loss = 0.0000
+        buoc  175: loss = 0.0000
+        buoc  200: loss = 0.0000
+        buoc  225: loss = 0.0000
+        buoc  250: loss = 0.0000
+        accuracy tren chinh 128 anh do (che do eval): 100.0%
+[OK]   mang hoc thuoc duoc tap nho - duong hoc (forward/backward/optimizer) chay dung
+
+--- Uoc luong thoi gian mot epoch ---
+        147 ms/buoc x 704 buoc = ~1.7 phut/epoch (chua tinh thoi gian danh gia)
+        => voi ngan sach 100 epoch: mot run ~ 2.9 gio | 6 run baseline ~ 17.3 gio | ca nhom ~32 run ~ 92 gio
+        => voi ngan sach 60 epoch: mot run ~ 1.7 gio | 6 run baseline ~ 10.4 gio | ca nhom ~32 run ~ 55 gio
+        LUU Y: mot run da hon 2 gio. Commit cua Kaggle bi gioi han ~12 gio,
+        nen chay toi da 2-3 run moi lan bang tham so --chi-chay cua buoc 4,
+        hoac giam so epoch DONG DEU cho moi run cua ca nhom.
+
+========================================================================
+KET LUAN: CA 5 KIEM TRA DEU DAT. Co the sang buoc 3 (pilot learning rate).
+File da luu trong: /kaggle/working/sanity_check
+========================================================================
