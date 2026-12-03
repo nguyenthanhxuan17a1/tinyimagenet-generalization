@@ -36,14 +36,25 @@ Phân tích đầy đủ nằm trong `bao_cao/`.
 |---|---|
 | `bao_cao/` | Báo cáo (.docx, .pdf) |
 | `notebooks/` | Notebook Kaggle của từng phần, tải từ bản đã chạy nên giữ nguyên output |
-| `src/` | `tiny_study.py` (dữ liệu, mô hình, huấn luyện, chấm điểm) và script của Phần 2 |
-| `ket_qua/phan1_huy/` | Log 6 run baseline ở D = 18 |
+| `src/` | `tiny_study.py` (dữ liệu, mô hình, huấn luyện, chấm điểm), script của Phần 1 (`buoc1`–`buoc5`) và Phần 2 (`xuan1`–`xuan3`) |
+| `ket_qua/phan1_huy/` | Log 6 run baseline ở D = 18, bảng và hình baseline, kết quả sanity check và kiểm tra dữ liệu |
 | `ket_qua/phan2_xuan/` | Log khảo sát độ sâu, đo gradient, bảng tổng hợp |
 | `ket_qua/phan3_quan/` | Log thiết kế 2 × 2, bảng tác động chính và tương tác |
 | `ket_qua/phan4_quang/` | Log của cả 41 thư mục chạy kèm `holdout_metrics.json`, ablation, phân tích lỗi |
+| `demo/` | Trang web chạy mô hình tốt nhất ngay trong trình duyệt |
 
 Mỗi thư mục run trong `logs/` gồm `config.json` (siêu tham số), `history.json` (chỉ số theo từng epoch)
 và, nếu đã chấm, `holdout_metrics.json` (top-1, top-5, cross-entropy, macro-F1 trên eval_holdout).
+
+## Demo
+
+Thư mục `demo/` chạy TinyResidual-18 dùng tổ hợp đầy đủ (seed 17, top-1 59,43% trên eval_holdout) bằng JavaScript ngay trên trình duyệt, không cần GPU hay máy chủ suy luận. Chọn một trong 16 ảnh val mẫu hoặc tải ảnh lên để xem top-5 kèm tên lớp tiếng Anh và tiếng Việt.
+
+```bash
+cd demo
+python -m http.server 8000
+# mở http://localhost:8000
+```
 
 ## Môi trường và cách chạy lại
 

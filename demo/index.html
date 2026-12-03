@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo Tiny ImageNet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE work: a calm, exact lab readout for a class demo
+   IDEA a specimen bench: the photo, the 64x64 the model sees, then its ranked guesses like a bulletin table
+   PICTURE the live result: photo + pixel view side by side, top-5 bars filling beside them
+   COLOUR white, ink #14161a, deep teal #0b5d63 for the model's answer, red only for "sai"; night #0d1416
+   TYPE Libre Caslon Text for titles and big figures, Inter for text
+   LAYOUT laptop: two-thirds bench, one-third ruled figures; phone: title, bench, result, figures */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e7ecec);--soft:light-dark(#5b6168,#9aa6a8);--rule:light-dark(#d9dcdf,#25333a);--teal:light-dark(#0b5d63,#4fb3b9);--tint:light-dark(#e6f0f0,#10282b);--red:light-dark(#b3261e,#f08a80);--panel:light-dark(#f6f7f8,#121c20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,input{font:inherit}
+button{min-height:44px;padding:0 18px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--teal)}
+button:focus-visible,input:focus-visible,.card:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{border-top:6px solid var(--teal);padding-bottom:8px}
+.top h1{font-size:clamp(32px,4.4vw,48px);max-width:22ch}
+.lead{color:var(--soft);max-width:68ch;margin:12px 0 0}
+</style>
+<header class="band top"><div class="wrap">
+  <h1>Mô hình của nhóm đoán ảnh nào thuộc lớp nào</h1>
+  <p class="lead">TinyResidual-18, huấn luyện từ đầu trên Tiny ImageNet với augmentation, weight decay, label smoothing và dropout. Mô hình chạy ngay trong trình duyệt; ảnh của bạn không gửi đi đâu.</p>
+</div></header>
+
+<style>
+.bench{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);padding-top:8px}
+.spec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.frame{position:relative;aspect-ratio:1;background:var(--panel);border:1px solid var(--rule);border-radius:6px;overflow:hidden;display:grid;place-items:center}
+.frame img,.frame canvas{width:100%;height:100%;object-fit:contain}
+.frame canvas{image-rendering:pixelated}
+.cap{font-size:13px;color:var(--soft);margin-top:6px}
+.drop.over .frame{border-color:var(--teal);background:var(--tint)}
+.tools{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:16px 0 4px}
+.tools .hint{font-size:14px;color:var(--soft)}
+#pick{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+.answer{margin-top:22px;border-top:2px solid var(--ink);padding-top:14px}
+.answer .big{font-size:clamp(32px,4.6vw,52px)}
+.answer .vi{font-size:clamp(20px,2.4vw,26px);color:var(--teal);margin-top:6px}
+.answer .conf{font-size:15px;color:var(--soft);margin-top:6px}
+.verdict{display:inline-block;margin-top:8px;font-size:15px;font-weight:600}
+.ok{color:var(--teal)}.no{color:var(--red)}
+.rows{list-style:none;margin:16px 0 0;padding:0}
+.rows li{display:grid;grid-template-columns:1.6em minmax(0,11em) minmax(0,1fr) 4.2em;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.rows .rk{color:var(--soft)}
+.rows .bar{height:12px;background:var(--tint);border-radius:2px;overflow:hidden}
+.rows .bar i{display:block;height:100%;background:var(--teal);width:0;transition:width .5s ease}
+.rows li.truth .nm{font-weight:600}
+.rows .nm small{display:block;font-size:13px;color:var(--soft);font-weight:400;line-height:1.3}
+.rows .pc{text-align:right}
+#status{font-size:14px;color:var(--soft);margin-top:10px;min-height:1.5em}
+.figs{border-top:2px solid var(--ink);position:sticky;top:16px;align-self:start}
+.figs div{padding:14px 0;border-bottom:1px solid var(--rule)}
+.figs .big{font-size:clamp(30px,3.4vw,40px)}
+.figs p{margin:4px 0 0;font-size:14px;color:var(--soft)}
+.figs small{display:block;font-size:13px;color:var(--soft);padding-top:12px}
+@media(max-width:760px){.bench{grid-template-columns:minmax(0,1fr)}.rows li{grid-template-columns:1.4em minmax(0,8.5em) minmax(0,1fr) 3.8em;font-size:14px}}
+</style>
+<main class="band" style="padding-top:0"><div class="wrap bench">
+  <section class="drop" id="drop" aria-label="Thử mô hình">
+    <div class="spec">
+      <div><div class="frame"><img id="orig" alt="Ảnh đang thử"></div><div class="cap">Ảnh gốc</div></div>
+      <div><div class="frame"><canvas id="px" width="64" height="64" aria-label="Ảnh 64 x 64 mà mô hình nhìn thấy"></canvas></div><div class="cap">Ảnh 64 × 64 mà mô hình thực sự nhìn thấy</div></div>
+    </div>
+    <div class="tools">
+      <button id="pick" type="button">Chọn ảnh từ máy</button>
+      <input id="file" type="file" accept="image/*" hidden>
+      <span class="hint">hoặc kéo thả, dán (Ctrl+V) ảnh vào đây, hoặc bấm một ảnh mẫu bên dưới</span>
+    </div>
+    <div class="answer" aria-live="polite">
+      <div class="big" id="top1">Đang tải mô hình…</div>
+      <div class="vi" id="top1vi"></div>
+      <div class="conf" id="conf"></div>
+      <div class="verdict" id="verdict"></div>
+      <ol class="rows" id="rows"></ol>
+      <div id="status">Đang tải trọng số…</div>
+    </div>
+  </section>
+  <aside class="figs" aria-label="Độ chính xác của mô hình">
+    <div><span class="big num">59,43%</span><p>đoán đúng ngay lựa chọn đầu (top-1) trên 10.000 ảnh của tập đánh giá cuối</p></div>
+    <div><span class="big num">81,47%</span><p>có nhãn đúng trong 5 lựa chọn đầu (top-5)</p></div>
+    <div><span class="big num">42,30%</span><p>top-1 của baseline cùng kiến trúc, không augmentation và không weight decay</p></div>
+    <div><span class="big num">2,8 triệu</span><p>tham số · ảnh vào 64 × 64 · 200 lớp · đoán bừa chỉ đúng 0,5%</p></div>
+    <small>Checkpoint abl_full_D18_seed17, epoch 57. Số liệu lấy từ log huấn luyện của nhóm. Trung bình 3 seed của cấu hình này: 59,50 ± 0,07%.</small>
+  </aside>
+</div></main>
+
+<style>
+.alt{background:var(--panel);border-top:1px solid var(--rule)}
+.head{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.head h2{font-size:clamp(26px,3vw,34px)}
+.head p{margin:6px 0 0;color:var(--soft);max-width:64ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:14px}
+.card{background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:10px;cursor:pointer;text-align:left;display:grid;gap:8px}
+.card:hover{border-color:var(--teal)}
+.card img{width:100%;aspect-ratio:1;image-rendering:pixelated;border-radius:3px;display:block}
+.card .t{font-weight:600;font-size:15px}
+.card .t small{display:block;font-weight:400;font-size:13px;color:var(--soft)}
+.card .l{font-size:13px;color:var(--soft);line-height:1.4}
+.card .l b{font-weight:600}
+</style>
+<section class="band alt"><div class="wrap">
+  <div class="head">
+    <div><h2>Ảnh mẫu từ tập đánh giá</h2>
+      <p>16 ảnh val gốc của Tiny ImageNet, mô hình chưa từng học. Mỗi thẻ ghi dự đoán của baseline (lấy từ tệp dự đoán đã lưu khi chấm tập đánh giá) và của mô hình này.</p></div>
+    <div class="chips" id="chips" role="group" aria-label="Lọc ảnh mẫu">
+      <button type="button" data-g="all" aria-pressed="true">Tất cả</button>
+      <button type="button" data-g="fix" aria-pressed="false">Được sửa đúng</button>
+      <button type="button" data-g="both" aria-pressed="false">Cả hai đúng</button>
+      <button type="button" data-g="wrong" aria-pressed="false">Vẫn sai</button>
+    </div>
+  </div>
+  <div class="grid" id="grid"></div>
+</div></section>
+
+<style>
+.find{min-height:44px;width:min(100%,320px);padding:0 12px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);font-size:16px}
+.names{columns:5 160px;column-gap:24px;margin-top:16px;font-size:14px}
+.names span{display:block;padding:3px 0;break-inside:avoid;border-bottom:1px solid var(--rule)}
+.names span.hit{color:var(--teal);font-weight:600}
+.names i{font-style:normal;color:var(--soft)}
+#count{font-size:14px;color:var(--soft)}
+</style>
+<section class="band"><div class="wrap">
+  <div class="head">
+    <div><h2>200 lớp mô hình biết</h2>
+      <p>Mô hình chỉ chọn trong danh sách này. Ảnh của thứ không có ở đây vẫn bị xếp vào lớp gần nhất.</p></div>
+    <div><input class="find" id="find" type="search" placeholder="Tìm lớp, ví dụ cat, mèo, xe" aria-label="Tìm lớp"> <span id="count"></span></div>
+  </div>
+  <div class="names" id="names"></div>
+</div></section>
+
+<style>
+.foot{border-top:1px solid var(--rule);font-size:14px;color:var(--soft)}
+.foot ul{margin:8px 0 0;padding-left:18px;max-width:80ch}
+</style>
+<footer class="band foot"><div class="wrap">
+  <strong style="color:var(--ink)">Cần biết khi xem demo</strong>
+  <ul>
+    <li>Ảnh được cắt vuông ở giữa, thu về 64 × 64 rồi chuẩn hoá (giá trị − 0,5) / 0,5, giống lúc huấn luyện. Vật thể nhỏ trong ảnh lớn sẽ mất gần hết chi tiết.</li>
+    <li>Độ tin cậy là xác suất softmax cao nhất. Trên tập đánh giá, sai số hiệu chỉnh (ECE) của mô hình này khoảng 2,6%, nên con số này khá sát tỉ lệ đoán đúng thật.</li>
+    <li>Trọng số được chuyển từ checkpoint best.pt sang định dạng cho trình duyệt; trên 500 ảnh val, dự đoán trùng 100% với tệp dự đoán của PyTorch.</li>
+  </ul>
+</div></footer>
+
+<script src="tinynet.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const pct = (p, d = 1) => (p * 100).toFixed(d).replace('.', ',') + '%';
+  const vn = (k) => classes[k].n + ' (' + classes[k].v + ')';
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let net = null, classes = [], samples = [], busy = false, pending = null, truth = null;
+  const px = $('px'), pctx = px.getContext('2d', { willReadFrequently: true });
+
+  function setStatus(t) { $('status').textContent = t; }
+
+  // Thu anh ve 64x64: cat vuong o giua, giam kich thuoc tung buoc mot nua de bot rang cua
+  function to64(img) {
+    const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, s = Math.min(w, h);
+    let src = document.createElement('canvas'), size = s;
+    src.width = src.height = s;
+    src.getContext('2d').drawImage(img, (w - s) / 2, (h - s) / 2, s, s, 0, 0, s, s);
+    while (size / 2 >= 64 * 1.5) {
+      const half = document.createElement('canvas'); size = Math.round(size / 2);
+      half.width = half.height = size;
+      const hc = half.getContext('2d'); hc.imageSmoothingQuality = 'high'; hc.drawImage(src, 0, 0, size, size); src = half;
+    }
+    pctx.imageSmoothingEnabled = true; pctx.imageSmoothingQuality = 'high';
+    pctx.clearRect(0, 0, 64, 64); pctx.drawImage(src, 0, 0, 64, 64);
+    return pctx.getImageData(0, 0, 64, 64).data;
+  }
+
+  function showResult(p, ms) {
+    const idx = Array.from(p.keys()).sort((a, b) => p[b] - p[a]).slice(0, 5);
+    const best = idx[0];
+    $('top1').textContent = classes[best].n;
+    $('top1vi').textContent = classes[best].v;
+    $('conf').textContent = 'Độ tin cậy ' + pct(p[best]) + ' · lựa chọn đầu tiên của mô hình';
+    const v = $('verdict');
+    if (truth === null) { v.textContent = ''; v.className = 'verdict'; }
+    else {
+      const ok = best === truth, in5 = idx.includes(truth);
+      v.textContent = 'Nhãn thật: ' + vn(truth) + (ok ? ' · đoán đúng' : in5 ? ' · sai, nhưng nhãn đúng nằm trong top-5' : ' · đoán sai');
+      v.className = 'verdict ' + (ok ? 'ok' : 'no');
+    }
+    $('rows').innerHTML = idx.map((k, i) => '<li class="' + (k === truth ? 'truth' : '') + '"><span class="rk">' + (i + 1) + '</span><span class="nm">' + esc(classes[k].n) + '<small>' + esc(classes[k].v) + '</small>' +
+      '</span><span class="bar"><i style="width:0"></i></span><span class="pc num">' + pct(p[k]) + '</span></li>').join('');
+    requestAnimationFrame(() => document.querySelectorAll('#rows i').forEach((el, i) => { el.style.width = (p[idx[i]] * 100).toFixed(1) + '%'; }));
+    setStatus('Dự đoán xong trong ' + (ms / 1000).toFixed(1).replace('.', ',') + ' giây, ngay trên máy bạn.');
+  }
+
+  async function classify(img, label) {
+    if (!net) { pending = [img, label]; return; }
+    if (busy) return;
+    busy = true; truth = label;
+    const rgba = to64(img);
+    setStatus('Đang tính…');
+    await new Promise((r) => setTimeout(r, 30));
+    try {
+      const t0 = performance.now();
+      const p = TinyNet.softmax(TinyNet.forward(net, TinyNet.preprocess(rgba)));
+      showResult(p, performance.now() - t0);
+    } catch (e) { setStatus('Không chạy được mô hình: ' + e.message); }
+    busy = false;
+  }
+
+  function load(src, label) {
+    const img = $('orig');
+    img.onload = () => classify(img, label);
+    img.onerror = () => setStatus('Không đọc được ảnh này. Hãy thử ảnh JPG hoặc PNG.');
+    img.src = src;
+  }
+
+  function fromFile(f) {
+    if (!f || !f.type.startsWith('image/')) { setStatus('Tệp này không phải ảnh.'); return; }
+    load(URL.createObjectURL(f), null);
+  }
+
+  $('pick').addEventListener('click', () => $('file').click());
+  $('file').addEventListener('change', (e) => fromFile(e.target.files[0]));
+  const drop = $('drop');
+  ['dragenter', 'dragover'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', (e) => fromFile(e.dataTransfer.files[0]));
+  document.addEventListener('paste', (e) => {
+    const it = Array.from(e.clipboardData ? e.clipboardData.items : []).find((i) => i.type.startsWith('image/'));
+    if (it) fromFile(it.getAsFile());
+  });
+
+  // Anh mau
+  let filter = 'all';
+  function renderGrid() {
+    const tag = (k, ok) => '<b class="' + (ok ? 'ok' : 'no') + '">' + esc(classes[k].n) + '</b>, ' + esc(classes[k].v) + ' (' + (ok ? 'đúng' : 'sai') + ')';
+    $('grid').innerHTML = samples.map((s, i) => (filter === 'all' || s.g === filter) ?
+      '<button type="button" class="card" data-i="' + i + '"><img src="' + s.img + '" alt="' + esc(classes[s.t].n) + '"><span class="t">' + esc(classes[s.t].n) + '<small>' + esc(classes[s.t].v) + '</small>' +
+      '</span><span class="l">Baseline: ' + tag(s.b[0], s.b[0] === s.t) + '<br>Mô hình này: ' + tag(s.m[0], s.m[0] === s.t) + '</span></button>' : '').join('');
+  }
+  $('grid').addEventListener('click', (e) => {
+    const c = e.target.closest('.card'); if (!c) return;
+    const s = samples[+c.dataset.i]; load(s.img, s.t);
+    $('drop').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  });
+  $('chips').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    filter = b.dataset.g;
+    document.querySelectorAll('#chips button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    renderGrid();
+  });
+
+  // Danh sach 200 lop
+  function renderNames() {
+    const q = $('find').value.trim().toLowerCase();
+    let n = 0;
+    $('names').innerHTML = classes.map((c) => { const hit = q && (c.n.toLowerCase().includes(q) || c.v.toLowerCase().includes(q)); if (hit) n++; return '<span class="' + (hit ? 'hit' : '') + '" title="' + esc(c.w) + '">' + esc(c.n) + ' <i>' + esc(c.v) + '</i></span>'; }).join('');
+    $('count').textContent = q ? n + ' lớp khớp' : '';
+  }
+  $('find').addEventListener('input', renderNames);
+
+  async function boot() {
+    try {
+      const meta = await (await fetch('samples.json')).json();
+      classes = meta.classes; samples = meta.samples;
+      renderGrid(); renderNames();
+      const first = samples.find((s) => s.g === 'fix') || samples[0];
+      $('orig').src = first.img; truth = first.t; pending = [$('orig'), first.t];
+      // Trong so float32 little-endian (BN da gop vao conv), 2.800.584 so = 11,2 MB
+      const res = await fetch('weights.bin');
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const total = 11202336, reader = res.body.getReader(), parts = [];
+      let got = 0;
+      for (;;) {
+        const { done, value } = await reader.read(); if (done) break;
+        parts.push(value); got += value.length;
+        setStatus('Đang tải trọng số: ' + (Math.min(got, total) / 1048576).toFixed(1).replace('.', ',') + ' / ' + (total / 1048576).toFixed(1).replace('.', ',') + ' MB');
+      }
+      if (got !== total) throw new Error('weights.bin có ' + got + ' byte, cần ' + total);
+      const buf = new Uint8Array(got);
+      let at = 0; for (const p of parts) { buf.set(p, at); at += p.length; }
+      net = TinyNet.build(new Float32Array(buf.buffer));
+      setStatus('Mô hình đã sẵn sàng.');
+      if (pending) { const [img, label] = pending; pending = null; if (img.complete) classify(img, label); else img.onload = () => classify(img, label); }
+    } catch (e) {
+      $('top1').textContent = 'Chưa tải được mô hình';
+      setStatus('Lỗi khi tải: ' + e.message + '. Hãy tải lại trang.');
+    }
+  }
+  boot();
+}
+</script>
+</body>
+</html>
