@@ -1,0 +1,20 @@
+﻿thanh_phan,tu,den,gia_tri_tu,gia_tri_den,mean_tu,mean_den,chenh_lech,sd_lon_nhat,so_seed_chung,chenh_lech_ghep_cap,sd_ghep_cap,dong_dau,dang_ke
+shortcut,D10-Plain-A0-wd0-ls0-do0,D10-Res-A0-wd0-ls0-do0,khong,co,41.47,40.25,-1.21,0.3,3,-1.21,0.33,True,True
+do sau,D10-Plain-A0-wd0-ls0-do0,D18-Plain-A0-wd0-ls0-do0,10,18,41.47,43.49,2.02,1.28,3,2.02,1.41,True,False
+do sau,D10-Plain-A0-wd0-ls0-do0,D34-Plain-A0-wd0-ls0-do0,10,34,41.47,36.1,-5.37,0.51,3,-5.37,0.67,True,True
+do sau,D10-Res-A0-wd0-ls0-do0,D18-Res-A0-wd0-ls0-do0,10,18,40.25,43.25,2.99,0.18,3,2.99,0.17,True,True
+do sau,D10-Res-A0-wd0-ls0-do0,D34-Res-A0-wd0-ls0-do0,10,34,40.25,45.24,4.98,1.46,3,4.98,1.42,True,True
+shortcut,D18-Plain-A0-wd0-ls0-do0,D18-Res-A0-wd0-ls0-do0,khong,co,43.49,43.25,-0.24,1.28,3,-0.24,1.43,False,False
+do sau,D18-Plain-A0-wd0-ls0-do0,D34-Plain-A0-wd0-ls0-do0,18,34,43.49,36.1,-7.39,1.28,3,-7.39,0.77,True,True
+weight decay,D18-Res-A0-wd0-ls0-do0,D18-Res-A0-wd0.0005-ls0-do0,0,0.0005,43.25,47.51,4.26,0.45,3,4.26,0.3,True,True
+augmentation,D18-Res-A0-wd0-ls0-do0,D18-Res-A1-wd0-ls0-do0,khong,co,43.25,53.35,10.11,0.51,3,10.11,0.66,True,True
+do sau,D18-Res-A0-wd0-ls0-do0,D34-Res-A0-wd0-ls0-do0,18,34,43.25,45.24,1.99,1.46,3,1.99,1.38,True,False
+augmentation,D18-Res-A0-wd0.0005-ls0-do0,D18-Res-A1-wd0.0005-ls0-do0,khong,co,47.51,59.56,12.05,0.45,3,12.05,0.7,True,True
+augmentation,D18-Res-A0-wd0.0005-ls0.1-do0.2,D18-Res-A1-wd0.0005-ls0.1-do0.2,khong,co,45.87,59.71,13.84,0.36,1,13.55,0.0,True,True
+weight decay,D18-Res-A1-wd0-ls0-do0,D18-Res-A1-wd0.0005-ls0-do0,0,0.0005,53.35,59.56,6.21,0.51,3,6.21,0.57,True,True
+weight decay,D18-Res-A1-wd0-ls0.1-do0.2,D18-Res-A1-wd0.0005-ls0.1-do0.2,0,0.0005,54.95,59.71,4.76,0.36,1,4.47,0.0,True,True
+dropout,D18-Res-A1-wd0.0005-ls0-do0,D18-Res-A1-wd0.0005-ls0-do0.2,0,0.2,59.56,60.07,0.51,0.42,3,0.51,0.57,False,False
+label smoothing,D18-Res-A1-wd0.0005-ls0-do0,D18-Res-A1-wd0.0005-ls0.1-do0,0,0.1,59.56,58.81,-0.75,0.42,3,-0.75,0.59,True,False
+label smoothing,D18-Res-A1-wd0.0005-ls0-do0.2,D18-Res-A1-wd0.0005-ls0.1-do0.2,0,0.1,60.07,59.71,-0.35,0.36,3,-0.35,0.43,False,False
+dropout,D18-Res-A1-wd0.0005-ls0.1-do0,D18-Res-A1-wd0.0005-ls0.1-do0.2,0,0.2,58.81,59.71,0.9,0.36,3,0.9,0.48,True,True
+shortcut,D34-Plain-A0-wd0-ls0-do0,D34-Res-A0-wd0-ls0-do0,khong,co,36.1,45.24,9.14,1.46,3,9.14,1.47,True,True

@@ -1,0 +1,15 @@
+﻿cau_hinh,so_seed,metric,mean,sd,gap_mean,train_clean_ce_mean,holdout_top1_mean,holdout_so_seed,seeds
+D18-Res-A1-wd0.0005-ls0-do0.2,3,dev_top1_tot_nhat,60.07,0.1,34.37,0.2445,59.46,3,"17,29,43"
+D18-Res-A1-wd0.0005-ls0.1-do0.2,3,dev_top1_tot_nhat,59.71,0.36,34.69,0.3809,59.5,3,"17,29,43"
+D18-Res-A1-wd0.0005-ls0-do0,6,dev_top1_tot_nhat,59.56,0.42,38.9,0.1114,58.73,6,"17,17,29,29,43,43"
+D18-Res-A1-wd0.0005-ls0.1-do0,3,dev_top1_tot_nhat,58.81,0.14,39.35,0.2595,58.58,3,"17,29,43"
+D18-Res-A1-wd0-ls0.1-do0.2,1,dev_top1_tot_nhat,54.95,0.0,40.99,0.3441,54.66,1,17
+D18-Res-A1-wd0-ls0-do0,3,dev_top1_tot_nhat,53.35,0.51,46.56,0.0263,52.72,3,"17,29,43"
+D18-Res-A0-wd0.0005-ls0-do0,3,dev_top1_tot_nhat,47.51,0.45,52.98,0.0044,46.75,3,"17,29,43"
+D18-Res-A0-wd0.0005-ls0.1-do0.2,1,dev_top1_tot_nhat,45.87,0.0,54.47,0.0772,45.48,1,17
+D34-Res-A0-wd0-ls0-do0,3,dev_top1_tot_nhat,45.24,1.46,55.21,0.0006,44.26,3,"17,29,43"
+D18-Plain-A0-wd0-ls0-do0,3,dev_top1_tot_nhat,43.49,1.28,56.89,0.0007,43.19,3,"17,29,43"
+D18-Res-A0-wd0-ls0-do0,3,dev_top1_tot_nhat,43.25,0.18,56.95,0.0006,42.39,3,"17,29,43"
+D10-Plain-A0-wd0-ls0-do0,3,dev_top1_tot_nhat,41.47,0.3,59.0,0.0017,40.47,3,"17,29,43"
+D10-Res-A0-wd0-ls0-do0,3,dev_top1_tot_nhat,40.25,0.04,60.02,0.0017,39.52,3,"17,29,43"
+D34-Plain-A0-wd0-ls0-do0,3,dev_top1_tot_nhat,36.1,0.51,64.11,0.0008,36.07,3,"17,29,43"
