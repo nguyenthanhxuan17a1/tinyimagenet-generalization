@@ -1,0 +1,53 @@
+========================================================================
+BUOC 1 - KIEM TRA DU LIEU TINY IMAGENET
+========================================================================
+
+--- 1. Cau truc thu muc ---
+[OK]   co train
+[OK]   co val
+[OK]   co wnids.txt
+[OK]   co words.txt
+[OK]   co test (khong co nhan, khong dung de cham diem)
+
+--- 2. Danh sach lop ---
+[OK]   200 lop, khong trung ten
+[OK]   da luu class_to_idx.json (vi du: n01443537 -> 0, n12267677 -> 199)
+[OK]   moi wnid deu co ten mo ta trong words.txt
+        vi du: n01443537=goldfish, n01629819=European fire salamander, n01641577=bullfrog
+
+--- 3. Dem anh moi lop (train) ---
+[OK]   moi lop deu co dung 500 anh, tong 100000 anh train
+
+--- 4. Tap validation chinh thuc ---
+[OK]   10.000 anh validation co nhan
+[OK]   moi lop deu co dung 50 anh validation
+[OK]   test/images co 10000 anh - KHONG co nhan nen khong dung de cham diem
+
+--- 5. Mo tung anh, kiem tra kich thuoc va kenh mau ---
+        (doc toan bo anh, mat vai phut)
+[OK]   moi anh deu mo duoc
+[OK]   moi anh deu 64 x 64
+        che do mau: {'RGB': 108011, 'L': 1989}
+[OK]   1989 anh khong phai RGB (thuong la anh xam L) - ma huan luyen da goi .convert('RGB') nen van dung duoc
+        => ghi con so nay vao bao cao, day la dac diem that cua bo du lieu
+
+--- 6. Kiem tra anh trung lap (theo hash noi dung file) ---
+[CANH BAO] 20 nhom anh trung byte trong train, vi du ['/kaggle/input/datasets/akash2sharma/tiny-imagenet/tiny-imagenet-200/train/n01774384/images/n01774384_282.JPEG', '/kaggle/input/datasets/akash2sharma/tiny-imagenet/tiny-imagenet-200/train/n04275548/images/n04275548_454.JPEG']
+[CANH BAO] 7 anh xuat hien o CA train lan val - ghi ro trong bao cao
+
+--- 7. Chia tap (giong ham make_splits trong tiny_study.py) ---
+[OK]   train_fit 90000 anh | val_dev 10000 anh | eval_holdout 10000 anh
+[OK]   train_fit va val_dev khong chong nhau
+[OK]   da luu split_manifest.csv - GUI FILE NAY CHO CA NHOM
+
+--- 8. Mean/std that cua train_fit (chi tinh tren train_fit) ---
+[OK]   mean = [0.4801, 0.448, 0.3975]
+[OK]   std  = [0.2764, 0.2688, 0.2815]
+        Ma hien dung hang so (0,5; 0,5; 0,5). Hai cach deu duoc, nhung
+        da chon cach nao thi moi run cua ca nhom phai dung giong nhau.
+
+========================================================================
+KET LUAN: DU LIEU DAT YEU CAU, co the sang buoc 2 (sanity check).
+Co 2 canh bao - khong chan duoc, nhung nen ghi vao bao cao.
+File da luu trong: /kaggle/working/kiem_tra_du_lieu
+========================================================================
