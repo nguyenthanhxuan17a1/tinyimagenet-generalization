@@ -1,0 +1,10 @@
+*.pt
+*.pth
+*.zip
+tiny-imagenet-200/
+.ipynb_checkpoints/
+__pycache__/
+kaggle.json
+~$*.docx
+desktop.ini
+Thumbs.db
